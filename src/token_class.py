@@ -3,7 +3,7 @@ from token_type import TokenType
 
 
 class Token:
-    def init(self, type: TokenType, lexeme: str, literal: Any, line: int):
+    def __init__(self, type: TokenType, lexeme: str, literal: Any, line: int):
         self.type = type
         self.lexeme = lexeme
         self.literal = literal
