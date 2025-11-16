@@ -60,8 +60,60 @@ class Scanner:
                 self.add_token(
                     TokenType.GREATER_EQUAL if self.match("=") else TokenType.GREATER
                 )
+            case "/":
+                if self.match("/"):
+                    while self.peek() != "\n" and not self.is_at_end():
+                        self.advance()
+                else:
+                    self.add_token(TokenType.SLASH)
+            case " ":
+                # Ignore whitespace.
+                pass
+            case "\r":
+                # Ignore whitespace.
+                pass
+            case "\t":
+                # Ignore whitespace.
+                pass
+            case "\n":
+                self.line += 1
+            case '"':
+                self.string()
             case _:
-                lox.error(self.line, "Unexpected character.")
+                if self.is_digit(c):
+                    self.number()
+                else:
+                    lox.error(self.line, "Unexpected character.")
+
+    def number(self) -> None:
+        while self.is_digit(self.peek()):
+            self.advance()
+
+        # Look for a fractional part.
+        if self.peek() == "." and self.is_digit(self.peek_next()):
+            self.advance
+
+            while self.is_digit(self.peek()):
+                self.advance()
+
+        self.add_token(TokenType.NUMBER, float(self.source[self.start : self.current]))
+
+    def string(self) -> None:
+        while self.peek() != '"' and not self.is_at_end():
+            if self.peek() == "\n":
+                self.line += 1
+            self.advance()
+
+        if self.is_at_end():
+            lox.error(self.line, "Unterminated string.")
+            return
+
+        # The closing ".
+        self.advance()
+
+        # Trim the surrounding quotes.
+        value = self.source[self.start + 1 : self.current - 1]
+        self.add_token(TokenType.STRING, value)
 
     def match(self, expected: str) -> bool:
         if self.is_at_end():
@@ -71,6 +123,19 @@ class Scanner:
 
         self.current += 1
         return True
+
+    def peek(self) -> str:
+        if self.is_at_end():
+            return "\0"
+        return self.source[self.current]
+
+    def peek_next(self) -> str:
+        if self.current + 1 >= len(self.source):
+            return "\0"
+        return self.source[self.current + 1]
+
+    def is_digit(self, c: str) -> bool:
+        return "0" <= c <= "9"
 
     def is_at_end(self) -> bool:
         return self.current >= len(self.source)
