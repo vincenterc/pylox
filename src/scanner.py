@@ -1,10 +1,30 @@
 import lox
+
 from typing import Any
 from token_class import Token
 from token_type import TokenType
 
 
 class Scanner:
+    keywords: dict[str, TokenType] = {
+        "and": TokenType.AND,
+        "class": TokenType.CLASS,
+        "else": TokenType.ELSE,
+        "false": TokenType.FALSE,
+        "for": TokenType.FOR,
+        "fun": TokenType.FUN,
+        "if": TokenType.IF,
+        "nil": TokenType.NIL,
+        "or": TokenType.OR,
+        "print": TokenType.PRINT,
+        "return": TokenType.RETURN,
+        "super": TokenType.SUPER,
+        "this": TokenType.THIS,
+        "true": TokenType.TRUE,
+        "var": TokenType.VAR,
+        "while": TokenType.WHILE,
+    }
+
     def __init__(self, source: str):
         self.source: str = source
         self.tokens: list[Token] = []
@@ -82,8 +102,20 @@ class Scanner:
             case _:
                 if self.is_digit(c):
                     self.number()
+                elif self.is_alpha(c):
+                    self.identifier()
                 else:
                     lox.error(self.line, "Unexpected character.")
+
+    def identifier(self):
+        while self.is_alpha_numberic(self.peek()):
+            self.advance()
+
+        text = self.source[self.start : self.current]
+        type = self.__class__.keywords.get(text)
+        if type is None:
+            type = TokenType.IDENTIFIER
+        self.add_token(type)
 
     def number(self) -> None:
         while self.is_digit(self.peek()):
@@ -133,6 +165,12 @@ class Scanner:
         if self.current + 1 >= len(self.source):
             return "\0"
         return self.source[self.current + 1]
+
+    def is_alpha(self, c: str):
+        return ("a" <= c <= "z") or ("A" <= c <= "Z") or c == "_"
+
+    def is_alpha_numeric(self, c: str):
+        return self.is_alpha(c) or self.is_digit(c)
 
     def is_digit(self, c: str) -> bool:
         return "0" <= c <= "9"
