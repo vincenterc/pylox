@@ -1,6 +1,8 @@
 import pathlib
 import sys
 
+from scanner import Scanner
+
 
 had_error = False
 
