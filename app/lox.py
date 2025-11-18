@@ -25,7 +25,7 @@ def run_file(path: pathlib.Path) -> None:
         sys.exit(65)
 
 
-def run_prompt():
+def run_prompt() -> None:
     try:
         while True:
             line = input("> ")
@@ -35,7 +35,7 @@ def run_prompt():
         sys.exit(0)
 
 
-def run(source: str):
+def run(source: str) -> None:
     scanner = Scanner(source)
     tokens = scanner.scan_tokens()
 
@@ -43,10 +43,10 @@ def run(source: str):
         print(token)
 
 
-def error(line: int, message: str):
+def error(line: int, message: str) -> None:
     report(line, "", message)
 
 
-def report(line: int, where: str, message: str):
+def report(line: int, where: str, message: str) -> None:
     print(f"[line {line}] Error{where}: {message}")
     had_error = True

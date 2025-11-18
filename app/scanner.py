@@ -107,7 +107,7 @@ class Scanner:
                 else:
                     lox.error(self.line, "Unexpected character.")
 
-    def identifier(self):
+    def identifier(self) -> None:
         while self.is_alpha_numeric(self.peek()):
             self.advance()
 
@@ -166,10 +166,10 @@ class Scanner:
             return "\0"
         return self.source[self.current + 1]
 
-    def is_alpha(self, c: str):
+    def is_alpha(self, c: str) -> bool:
         return ("a" <= c <= "z") or ("A" <= c <= "Z") or c == "_"
 
-    def is_alpha_numeric(self, c: str):
+    def is_alpha_numeric(self, c: str) -> bool:
         return self.is_alpha(c) or self.is_digit(c)
 
     def is_digit(self, c: str) -> bool:
