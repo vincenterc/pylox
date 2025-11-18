@@ -108,7 +108,7 @@ class Scanner:
                     lox.error(self.line, "Unexpected character.")
 
     def identifier(self):
-        while self.is_alpha_numberic(self.peek()):
+        while self.is_alpha_numeric(self.peek()):
             self.advance()
 
         text = self.source[self.start : self.current]

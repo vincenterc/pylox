@@ -26,9 +26,13 @@ def run_file(path: pathlib.Path) -> None:
 
 
 def run_prompt():
-    while line := input("> "):
-        run(line)
-        had_error = False
+    try:
+        while True:
+            line = input("> ")
+            run(line)
+            had_error = False
+    except EOFError, KeyboardInterrupt:
+        sys.exit(0)
 
 
 def run(source: str):
