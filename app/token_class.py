@@ -1,9 +1,8 @@
-from typing import Any
 from token_type import TokenType
 
 
 class Token:
-    def __init__(self, type: TokenType, lexeme: str, literal: Any, line: int):
+    def __init__(self, type: TokenType, lexeme: str, literal: object, line: int):
         self.type = type
         self.lexeme = lexeme
         self.literal = literal

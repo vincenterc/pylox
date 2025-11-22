@@ -14,7 +14,7 @@ def main(args: list[str]) -> None:
         [
             "Binary   | left: Expr, operator: Token, right: Expr",
             "Grouping | expression: Expr",
-            "Literal  | value: Any",
+            "Literal  | value: object",
             "Unary    | operator: Token, right: Expr",
         ],
     )
@@ -25,7 +25,7 @@ def define_ast(output: pathlib.Path, base_name: str, types: list[str]) -> None:
 
     with path.open("w") as f:
         f.write("from abc import ABC, abstractmethod\n")
-        f.write("from typing import Any, Generic, TypeVar\n")
+        f.write("from typing import Generic, TypeVar\n")
         f.write("from token_class import Token\n")
         f.write("\n\n")
 

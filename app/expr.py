@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, Generic, TypeVar
+from typing import Generic, TypeVar
 from token_class import Token
 
 
@@ -41,7 +41,7 @@ class Grouping(Expr):
 
 
 class Literal(Expr):
-    def __init__(self, value: Any):
+    def __init__(self, value: object):
         self.value = value
 
     def accept(self, visitor: Visitor[R]) -> R:

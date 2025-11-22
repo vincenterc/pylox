@@ -1,6 +1,5 @@
 import lox
 
-from typing import Any
 from token_class import Token
 from token_type import TokenType
 
@@ -182,6 +181,6 @@ class Scanner:
         self.current += 1
         return self.source[self.current - 1]
 
-    def add_token(self, type: TokenType, literal: Any = None) -> None:
+    def add_token(self, type: TokenType, literal: object | None = None) -> None:
         text = self.source[self.start : self.current]
         self.tokens.append(Token(type, text, literal, self.line))
