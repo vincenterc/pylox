@@ -27,7 +27,7 @@ def define_ast(output: pathlib.Path, base_name: str, types: list[str]) -> None:
         f.write("from abc import ABC, abstractmethod\n")
         f.write("from typing import Generic, TypeVar\n")
         f.write("\n")
-        f.write("from .token_class import Token\n")
+        f.write("from .token import Token\n")
         f.write("\n\n")
 
         f.write('R = TypeVar("R")\n')

@@ -1,7 +1,7 @@
 import sys
 
 from pylox.expr import Binary, Expr, Grouping, Literal, Unary, Visitor
-from pylox.token_class import Token
+from pylox.token import Token
 from pylox.token_type import TokenType
 
 
