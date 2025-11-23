@@ -1,10 +1,8 @@
 import pathlib
 import sys
 
+from error_handler import had_error
 from scanner import Scanner
-
-
-had_error = False
 
 
 def main(args: list[str]) -> None:
@@ -41,12 +39,3 @@ def run(source: str) -> None:
 
     for token in tokens:
         print(token)
-
-
-def error(line: int, message: str) -> None:
-    report(line, "", message)
-
-
-def report(line: int, where: str, message: str) -> None:
-    print(f"[line {line}] Error{where}: {message}")
-    had_error = True
