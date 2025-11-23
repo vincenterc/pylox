@@ -1,12 +1,14 @@
-__all__ = ["had_error", "error"]
-
-had_error = False
+from typing import ClassVar
 
 
-def error(line: int, message: str) -> None:
-    _report(line, "", message)
+class ErrorHandler:
+    had_error: ClassVar[bool] = False
 
+    @classmethod
+    def error(cls, line: int, message: str) -> None:
+        cls._report(line, "", message)
 
-def _report(line: int, where: str, message: str) -> None:
-    print(f"[line {line}] Error{where}: {message}")
-    had_error = True
+    @classmethod
+    def _report(cls, line: int, where: str, message: str) -> None:
+        print(f"[line {line}] Error{where}: {message}")
+        cls.had_error = True

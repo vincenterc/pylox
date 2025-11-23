@@ -1,7 +1,7 @@
 import pathlib
 import sys
 
-from .error_handler import had_error
+from .error_handler import ErrorHandler
 from .scanner import Scanner
 
 
@@ -20,7 +20,7 @@ def _run_file(path: pathlib.Path) -> None:
     with path.open(mode="r") as f:
         _run(f.read())
 
-    if had_error:
+    if ErrorHandler.had_error:
         sys.exit(65)
 
 
@@ -29,7 +29,7 @@ def _run_prompt() -> None:
         while True:
             line = input("> ")
             _run(line)
-            had_error = False
+            ErrorHandler.had_error = False
     except EOFError, KeyboardInterrupt:
         sys.exit(0)
 

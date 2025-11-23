@@ -1,6 +1,6 @@
 from .token_class import Token
 from .token_type import TokenType
-from .error_handler import error
+from .error_handler import ErrorHandler
 
 
 class Scanner:
@@ -103,7 +103,7 @@ class Scanner:
                 elif self.is_alpha(c):
                     self.identifier()
                 else:
-                    error(self.line, "Unexpected character.")
+                    ErrorHandler.error(self.line, "Unexpected character.")
 
     def identifier(self) -> None:
         while self.is_alpha_numeric(self.peek()):
@@ -135,7 +135,7 @@ class Scanner:
             self.advance()
 
         if self.is_at_end():
-            error(self.line, "Unterminated string.")
+            ErrorHandler.error(self.line, "Unterminated string.")
             return
 
         # The closing ".
