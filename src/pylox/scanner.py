@@ -1,10 +1,12 @@
+from typing import Final
+
 from .token import Token
 from .token_type import TokenType
 from .error_handler import ErrorHandler
 
 
 class Scanner:
-    keywords: dict[str, TokenType] = {
+    _keywords: Final[dict[str, TokenType]] = {
         "and": TokenType.AND,
         "class": TokenType.CLASS,
         "else": TokenType.ELSE,
@@ -23,67 +25,69 @@ class Scanner:
         "while": TokenType.WHILE,
     }
 
-    def __init__(self, source: str):
-        self.source: str = source
-        self.tokens: list[Token] = []
+    _source: Final[str]
+    _tokens: Final[list[Token]]
+    _start: int = 0
+    _current: int = 0
+    _line: int = 1
 
-        self.start: int = 0
-        self.current: int = 0
-        self.line: int = 1
+    def __init__(self, source: str):
+        self._source = source
+        self._tokens = []
 
     def scan_tokens(self) -> list[Token]:
-        while not self.is_at_end():
-            self.start = self.current
-            self.scan_token()
+        while not self._is_at_end():
+            self._start = self._current
+            self._scan_token()
 
-        self.tokens.append(Token(TokenType.EOF, "", None, self.line))
-        return self.tokens
+        self._tokens.append(Token(TokenType.EOF, "", None, self._line))
+        return self._tokens
 
-    def scan_token(self) -> None:
-        c = self.advance()
+    def _scan_token(self) -> None:
+        c = self._advance()
         match c:
             case "(":
-                self.add_token(TokenType.LEFT_PAREN)
+                self._add_token(TokenType.LEFT_PAREN)
             case ")":
-                self.add_token(TokenType.RIGHT_PAREN)
+                self._add_token(TokenType.RIGHT_PAREN)
             case "{":
-                self.add_token(TokenType.LEFT_BRACE)
+                self._add_token(TokenType.LEFT_BRACE)
             case "}":
-                self.add_token(TokenType.RIGHT_BRACE)
+                self._add_token(TokenType.RIGHT_BRACE)
             case ",":
-                self.add_token(TokenType.COMMA)
+                self._add_token(TokenType.COMMA)
             case ".":
-                self.add_token(TokenType.DOT)
+                self._add_token(TokenType.DOT)
             case "-":
-                self.add_token(TokenType.MINUS)
+                self._add_token(TokenType.MINUS)
             case "+":
-                self.add_token(TokenType.PLUS)
+                self._add_token(TokenType.PLUS)
             case ";":
-                self.add_token(TokenType.SEMICOLON)
+                self._add_token(TokenType.SEMICOLON)
             case "*":
-                self.add_token(TokenType.STAR)
+                self._add_token(TokenType.STAR)
             case "!":
-                self.add_token(
-                    TokenType.BANG_EQUAL if self.match("=") else TokenType.BANG
+                self._add_token(
+                    TokenType.BANG_EQUAL if self._match("=") else TokenType.BANG
                 )
             case "=":
-                self.add_token(
-                    TokenType.EQUAL_EQUAL if self.match("=") else TokenType.EQUAL
+                self._add_token(
+                    TokenType.EQUAL_EQUAL if self._match("=") else TokenType.EQUAL
                 )
             case "<":
-                self.add_token(
-                    TokenType.LESS_EQUAL if self.match("=") else TokenType.LESS
+                self._add_token(
+                    TokenType.LESS_EQUAL if self._match("=") else TokenType.LESS
                 )
             case ">":
-                self.add_token(
-                    TokenType.GREATER_EQUAL if self.match("=") else TokenType.GREATER
+                self._add_token(
+                    TokenType.GREATER_EQUAL if self._match("=") else TokenType.GREATER
                 )
             case "/":
-                if self.match("/"):
-                    while self.peek() != "\n" and not self.is_at_end():
-                        self.advance()
+                if self._match("/"):
+                    while self._peek() != "\n" and not self._is_at_end():
+                        self._advance()
                 else:
-                    self.add_token(TokenType.SLASH)
+                    self._add_token(TokenType.SLASH)
             case " ":
                 # Ignore whitespace.
                 pass
@@ -94,92 +98,94 @@ class Scanner:
                 # Ignore whitespace.
                 pass
             case "\n":
-                self.line += 1
+                self._line += 1
             case '"':
-                self.string()
+                self._string()
             case _:
-                if self.is_digit(c):
-                    self.number()
-                elif self.is_alpha(c):
-                    self.identifier()
+                if self._is_digit(c):
+                    self._number()
+                elif self._is_alpha(c):
+                    self._identifier()
                 else:
-                    ErrorHandler.error(self.line, "Unexpected character.")
+                    ErrorHandler.error(self._line, "Unexpected character.")
 
-    def identifier(self) -> None:
-        while self.is_alpha_numeric(self.peek()):
-            self.advance()
+    def _identifier(self) -> None:
+        while self._is_alpha_numeric(self._peek()):
+            self._advance()
 
-        text = self.source[self.start : self.current]
-        type = self.__class__.keywords.get(text)
+        text = self._source[self._start : self._current]
+        type = Scanner._keywords.get(text)
         if type is None:
             type = TokenType.IDENTIFIER
-        self.add_token(type)
+        self._add_token(type)
 
-    def number(self) -> None:
-        while self.is_digit(self.peek()):
-            self.advance()
+    def _number(self) -> None:
+        while self._is_digit(self._peek()):
+            self._advance()
 
         # Look for a fractional part.
-        if self.peek() == "." and self.is_digit(self.peek_next()):
-            self.advance
+        if self._peek() == "." and self._is_digit(self._peek_next()):
+            self._advance
 
-            while self.is_digit(self.peek()):
-                self.advance()
+            while self._is_digit(self._peek()):
+                self._advance()
 
-        self.add_token(TokenType.NUMBER, float(self.source[self.start : self.current]))
+        self._add_token(
+            TokenType.NUMBER, float(self._source[self._start : self._current])
+        )
 
-    def string(self) -> None:
-        while self.peek() != '"' and not self.is_at_end():
-            if self.peek() == "\n":
-                self.line += 1
-            self.advance()
+    def _string(self) -> None:
+        while self._peek() != '"' and not self._is_at_end():
+            if self._peek() == "\n":
+                self._line += 1
+            self._advance()
 
-        if self.is_at_end():
-            ErrorHandler.error(self.line, "Unterminated string.")
+        if self._is_at_end():
+            ErrorHandler.error(self._line, "Unterminated string.")
             return
 
         # The closing ".
-        self.advance()
+        self._advance()
 
         # Trim the surrounding quotes.
-        value = self.source[self.start + 1 : self.current - 1]
-        self.add_token(TokenType.STRING, value)
+        value = self._source[self._start + 1 : self._current - 1]
+        self._add_token(TokenType.STRING, value)
 
-    def match(self, expected: str) -> bool:
-        if self.is_at_end():
+    def _match(self, expected: str) -> bool:
+        if self._is_at_end():
             return False
-        if self.source[self.current] != expected:
+        if self._source[self._current] != expected:
             return False
 
-        self.current += 1
+        self._current += 1
         return True
 
-    def peek(self) -> str:
-        if self.is_at_end():
+    def _peek(self) -> str:
+        if self._is_at_end():
             return "\0"
-        return self.source[self.current]
+        return self._source[self._current]
 
-    def peek_next(self) -> str:
-        if self.current + 1 >= len(self.source):
+    def _peek_next(self) -> str:
+        if self._current + 1 >= len(self._source):
             return "\0"
-        return self.source[self.current + 1]
+        return self._source[self._current + 1]
 
-    def is_alpha(self, c: str) -> bool:
+    def _is_alpha(self, c: str) -> bool:
         return ("a" <= c <= "z") or ("A" <= c <= "Z") or c == "_"
 
-    def is_alpha_numeric(self, c: str) -> bool:
-        return self.is_alpha(c) or self.is_digit(c)
+    def _is_alpha_numeric(self, c: str) -> bool:
+        return self._is_alpha(c) or self._is_digit(c)
 
-    def is_digit(self, c: str) -> bool:
+    def _is_digit(self, c: str) -> bool:
         return "0" <= c <= "9"
 
-    def is_at_end(self) -> bool:
-        return self.current >= len(self.source)
+    def _is_at_end(self) -> bool:
+        return self._current >= len(self._source)
 
-    def advance(self) -> str:
-        self.current += 1
-        return self.source[self.current - 1]
+    def _advance(self) -> str:
+        self._current += 1
+        return self._source[self._current - 1]
 
-    def add_token(self, type: TokenType, literal: object | None = None) -> None:
-        text = self.source[self.start : self.current]
-        self.tokens.append(Token(type, text, literal, self.line))
+    def _add_token(self, type: TokenType, literal: object = None) -> None:
+        text = self._source[self._start : self._current]
+        self._tokens.append(Token(type, text, literal, self._line))
