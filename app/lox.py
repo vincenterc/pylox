@@ -5,10 +5,8 @@ from error_handler import had_error
 from scanner import Scanner
 
 
-__all__ = ["main"]
-
-
-def main(args: list[str]) -> None:
+def main() -> None:
+    args = sys.argv[1:]
     if len(args) > 1:
         print("Usage: pylox [script]")
         sys.exit(64)
@@ -42,3 +40,7 @@ def _run(source: str) -> None:
 
     for token in tokens:
         print(token)
+
+
+if __name__ == "__main__":
+    main()
