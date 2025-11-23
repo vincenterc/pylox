@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Generic, TypeVar
-from token_class import Token
+
+from .token_class import Token
 
 
 R = TypeVar("R")

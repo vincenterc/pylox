@@ -1,6 +1,6 @@
-from token_class import Token
-from token_type import TokenType
-from error_handler import error
+from .token_class import Token
+from .token_type import TokenType
+from .error_handler import error
 
 
 class Scanner:

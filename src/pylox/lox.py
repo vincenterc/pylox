@@ -1,8 +1,8 @@
 import pathlib
 import sys
 
-from error_handler import had_error
-from scanner import Scanner
+from .error_handler import had_error
+from .scanner import Scanner
 
 
 def main() -> None:

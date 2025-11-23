@@ -26,7 +26,8 @@ def define_ast(output: pathlib.Path, base_name: str, types: list[str]) -> None:
     with path.open("w") as f:
         f.write("from abc import ABC, abstractmethod\n")
         f.write("from typing import Generic, TypeVar\n")
-        f.write("from token_class import Token\n")
+        f.write("\n")
+        f.write("from .token_class import Token\n")
         f.write("\n\n")
 
         f.write('R = TypeVar("R")\n')
@@ -75,7 +76,9 @@ def define_type(f: TextIO, base_name: str, class_name: str, field_list: str) -> 
 
     # Visitor pattern.
     f.write("    def accept(self, visitor: Visitor[R]) -> R:\n")
-    f.write(f"        return visitor.visit_{class_name.lower()}_{base_name.lower()}(self)\n")
+    f.write(
+        f"        return visitor.visit_{class_name.lower()}_{base_name.lower()}(self)\n"
+    )
 
 
 if __name__ == "__main__":
