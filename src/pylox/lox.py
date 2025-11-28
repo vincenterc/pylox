@@ -1,6 +1,9 @@
 import pathlib
 import sys
 
+from pylox.ast_printer import AstPrinter
+from pylox.parser import Parser
+
 from .error_handler import ErrorHandler
 from .scanner import Scanner
 
@@ -37,9 +40,15 @@ def _run_prompt() -> None:
 def _run(source: str) -> None:
     scanner = Scanner(source)
     tokens = scanner.scan_tokens()
+    parser = Parser(tokens)
+    expression = parser.parse()
 
-    for token in tokens:
-        print(token)
+    # Stop if there was a syntax error.
+    if ErrorHandler.had_error:
+        return
+
+    # TODO incompatible type
+    print(AstPrinter().print(expression))
 
 
 if __name__ == "__main__":
