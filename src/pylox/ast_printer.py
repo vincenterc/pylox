@@ -1,5 +1,3 @@
-import sys
-
 from pylox.expr import Binary, Expr, Grouping, Literal, Unary, Visitor
 from pylox.token import Token
 from pylox.token_type import TokenType
@@ -36,7 +34,7 @@ class AstPrinter(Visitor[str]):
         return builder
 
 
-def main(args: list[str]) -> None:
+def main() -> None:
     expression: Expr = Binary(
         Unary(Token(TokenType.MINUS, "-", None, 1), Literal(123)),
         Token(TokenType.STAR, "*", None, 1),
@@ -47,4 +45,4 @@ def main(args: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()
