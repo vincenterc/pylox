@@ -2,10 +2,9 @@ import pathlib
 import sys
 
 from pylox.ast_printer import AstPrinter
+from pylox.error_handler import ErrorHandler
 from pylox.parser import Parser
-
-from .error_handler import ErrorHandler
-from .scanner import Scanner
+from pylox.scanner import Scanner
 
 
 def main() -> None:

@@ -1,6 +1,6 @@
 from typing import Final
 
-from .token_type import TokenType
+from pylox.token_type import TokenType
 
 
 class Token:

@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Generic, TypeVar
 
-from .token import Token
+from pylox.token import Token
 
 
 R = TypeVar("R")

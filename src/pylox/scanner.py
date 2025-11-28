@@ -1,8 +1,8 @@
 from typing import Final
 
-from .token import Token
-from .token_type import TokenType
-from .error_handler import ErrorHandler
+from pylox.error_handler import ErrorHandler
+from pylox.token import Token
+from pylox.token_type import TokenType
 
 
 class Scanner:
