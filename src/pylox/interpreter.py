@@ -1,0 +1,116 @@
+from typing import cast
+from pylox.error_handler import ErrorHandler
+from pylox.expr import Binary, Expr, Grouping, Literal, Unary, Visitor
+from pylox.runtime_error import RuntimeErr
+from pylox.token import Token
+from pylox.token_type import TokenType
+
+
+class Interpreter(Visitor[object]):
+    def interpret(self, expression: Expr) -> None:
+        try:
+            value = self._evaluate(expression)
+            print(self._stringify(value))
+        except RuntimeErr as error:
+            ErrorHandler.runtime_error(error)
+
+    def visit_literal_expr(self, expr: Literal) -> object:
+        return expr.value
+
+    def visit_unary_expr(self, expr: Unary) -> object:
+        right = self._evaluate(expr.right)
+
+        match expr.operator.type:
+            case TokenType.BANG:
+                return not self._is_truthy(right)
+            case TokenType.MINUS:
+                self._check_number_operand(expr.operator, right)
+                return -cast(float, right)
+
+        # Unreachable
+        return None
+
+    def _check_number_operand(self, operator: Token, operand: object) -> None:
+        if isinstance(operand, float):
+            return
+        raise RuntimeErr(operator, "Operand must be a number.")
+
+    def _check_number_operands(
+        self, operator: Token, left: object, right: object
+    ) -> None:
+        if isinstance(left, float) and isinstance(right, float):
+            return
+        raise RuntimeErr(operator, "Operands must be numbers.")
+
+    def _is_truthy(self, obj: object) -> bool:
+        if obj is None:
+            return False
+        if isinstance(obj, bool):
+            return obj
+        return True
+
+    def _is_equal(self, a: object, b: object) -> bool:
+        return a == b
+
+    def _stringify(self, obj: object) -> str:
+        if obj is None:
+            return "nil"
+
+        if isinstance(obj, bool):
+            return "true" if obj else "false"
+
+        if isinstance(obj, float):
+            text = str(obj)
+            if text.endswith(".0"):
+                text = text[0 : len(text) - 2]
+            return text
+
+        return str(obj)
+
+    def visit_grouping_expr(self, expr: Grouping) -> object:
+        return self._evaluate(expr.expression)
+
+    def _evaluate(self, expr: Expr) -> object:
+        return expr.accept(self)
+
+    def visit_binary_expr(self, expr: Binary) -> object:
+        left = self._evaluate(expr.left)
+        right = self._evaluate(expr.right)
+
+        match expr.operator.type:
+            case TokenType.BANG_EQUAL:
+                return not self._is_equal(left, right)
+            case TokenType.EQUAL_EQUAL:
+                return self._is_equal(left, right)
+            case TokenType.GREATER:
+                self._check_number_operands(expr.operator, left, right)
+                return cast(float, left) > cast(float, right)
+            case TokenType.GREATER_EQUAL:
+                self._check_number_operands(expr.operator, left, right)
+                return cast(float, left) >= cast(float, right)
+            case TokenType.LESS:
+                self._check_number_operands(expr.operator, left, right)
+                return cast(float, left) < cast(float, right)
+            case TokenType.LESS_EQUAL:
+                self._check_number_operands(expr.operator, left, right)
+                return cast(float, left) <= cast(float, right)
+            case TokenType.MINUS:
+                self._check_number_operands(expr.operator, left, right)
+                return cast(float, left) - cast(float, right)
+            case TokenType.PLUS:
+                if isinstance(left, float) and isinstance(right, float):
+                    return left + right
+                if isinstance(left, str) and isinstance(right, str):
+                    return left + right
+                raise RuntimeErr(
+                    expr.operator, "Operands must be two numbers or two strings."
+                )
+            case TokenType.SLASH:
+                self._check_number_operands(expr.operator, left, right)
+                return cast(float, left) / cast(float, right)
+            case TokenType.STAR:
+                self._check_number_operands(expr.operator, left, right)
+                return cast(float, left) * cast(float, right)
+
+        # Unreachable.
+        return None

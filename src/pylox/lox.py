@@ -1,10 +1,14 @@
 import pathlib
 import sys
+from typing import Final
 
-from pylox.ast_printer import AstPrinter
 from pylox.error_handler import ErrorHandler
+from pylox.interpreter import Interpreter
 from pylox.parser import Parser
 from pylox.scanner import Scanner
+
+
+_interpreter: Final = Interpreter()
 
 
 def main() -> None:
@@ -24,6 +28,8 @@ def _run_file(path: pathlib.Path) -> None:
 
     if ErrorHandler.had_error:
         sys.exit(65)
+    if ErrorHandler.had_runtime_error:
+        sys.exit(70)
 
 
 def _run_prompt() -> None:
@@ -46,8 +52,7 @@ def _run(source: str) -> None:
     if ErrorHandler.had_error:
         return
 
-    # TODO incompatible type
-    print(AstPrinter().print(expression))
+    _interpreter.interpret(expression)  # type: ignore[arg-type]
 
 
 if __name__ == "__main__":
