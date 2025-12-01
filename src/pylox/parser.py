@@ -1,9 +1,8 @@
 from typing import Final
 
-from pylox import stmt
 from pylox.error_handler import ErrorHandler
 from pylox.expr import Binary, Expr, Grouping, Literal, Unary, Variable
-from pylox.stmt import Expression, Print, Stmt
+from pylox.stmt import Expression, Print, Stmt, Var
 from pylox.token import Token
 from pylox.token_type import TokenType
 
@@ -58,7 +57,7 @@ class Parser:
             initializer = self._expression()
 
         self._consume(TokenType.SEMICOLON, "Expect ';' after variable declaration.")
-        return stmt.Var(name, initializer)
+        return Var(name, initializer)
 
     def _expression_statement(self) -> Stmt:
         expr = self._expression()
