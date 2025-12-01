@@ -2,6 +2,7 @@ from typing import Final
 
 from pylox.error_handler import ErrorHandler
 from pylox.expr import Binary, Expr, Grouping, Literal, Unary
+from pylox.stmt import Expression, Print, Stmt
 from pylox.token import Token
 from pylox.token_type import TokenType
 
@@ -16,14 +17,31 @@ class Parser:
     def __init__(self, tokens: list[Token]):
         self._tokens = tokens
 
-    def parse(self) -> Expr | None:
-        try:
-            return self._expression()
-        except Parser._ParseError:
-            return None
+    def parse(self) -> list[Stmt]:
+        statements: list[Stmt] = []
+        while not self._is_at_end():
+            statements.append(self._statement())
+
+        return statements
 
     def _expression(self) -> Expr:
         return self._equality()
+
+    def _statement(self) -> Stmt:
+        if self._match(TokenType.PRINT):
+            return self._print_statement()
+
+        return self._expression_statement()
+
+    def _print_statement(self) -> Stmt:
+        value = self._expression()
+        self._consume(TokenType.SEMICOLON, "Expect ';' after value.")
+        return Print(value)
+
+    def _expression_statement(self) -> Stmt:
+        expr = self._expression()
+        self._consume(TokenType.SEMICOLON, "Expect ';' after value.")
+        return Expression(expr)
 
     def _equality(self) -> Expr:
         expr = self._comparison()

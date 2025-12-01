@@ -1,4 +1,5 @@
 from typing import cast
+from pylox import stmt
 from pylox.error_handler import ErrorHandler
 from pylox.expr import Binary, Expr, Grouping, Literal, Unary, Visitor
 from pylox.runtime_error import RuntimeErr
@@ -6,11 +7,11 @@ from pylox.token import Token
 from pylox.token_type import TokenType
 
 
-class Interpreter(Visitor[object]):
-    def interpret(self, expression: Expr) -> None:
+class Interpreter(Visitor[object], stmt.Visitor[None]):
+    def interpret(self, statements: list[stmt.Stmt]) -> None:
         try:
-            value = self._evaluate(expression)
-            print(self._stringify(value))
+            for statement in statements:
+                self._excute(statement)
         except RuntimeErr as error:
             ErrorHandler.runtime_error(error)
 
@@ -72,6 +73,16 @@ class Interpreter(Visitor[object]):
 
     def _evaluate(self, expr: Expr) -> object:
         return expr.accept(self)
+
+    def _excute(self, stmt: stmt.Stmt) -> None:
+        stmt.accept(self)
+
+    def visit_expression_stmt(self, stmt: stmt.Expression) -> None:
+        self._evaluate(stmt.expression)
+
+    def visit_print_stmt(self, stmt: stmt.Print) -> None:
+        value = self._evaluate(stmt.expression)
+        print(self._stringify(value))
 
     def visit_binary_expr(self, expr: Binary) -> object:
         left = self._evaluate(expr.left)

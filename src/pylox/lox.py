@@ -46,13 +46,13 @@ def _run(source: str) -> None:
     scanner = Scanner(source)
     tokens = scanner.scan_tokens()
     parser = Parser(tokens)
-    expression = parser.parse()
+    statements = parser.parse()
 
     # Stop if there was a syntax error.
     if ErrorHandler.had_error:
         return
 
-    _interpreter.interpret(expression)  # type: ignore[arg-type]
+    _interpreter.interpret(statements)
 
 
 if __name__ == "__main__":

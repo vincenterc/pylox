@@ -17,17 +17,31 @@ def main(args: list[str]) -> None:
             "Literal  | value: object",
             "Unary    | operator: Token, right: Expr",
         ],
+        ["from pylox.token import Token\n"],
+    )
+
+    define_ast(
+        output_dir,
+        "Stmt",
+        [
+            "Expression | expression: Expr",
+            "Print      | expression: Expr",
+        ],
+        ["from pylox.expr import Expr\n"],
     )
 
 
-def define_ast(output: pathlib.Path, base_name: str, types: list[str]) -> None:
+def define_ast(
+    output: pathlib.Path, base_name: str, types: list[str], extra_imports: list[str]
+) -> None:
     path = output / f"{base_name.lower()}.py"
 
     with path.open("w") as f:
         f.write("from abc import ABC, abstractmethod\n")
         f.write("from typing import Generic, TypeVar\n")
         f.write("\n")
-        f.write("from .token import Token\n")
+        for extra_import in extra_imports:
+            f.write(extra_import)
         f.write("\n\n")
 
         f.write('R = TypeVar("R")\n')
