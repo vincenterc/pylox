@@ -16,6 +16,7 @@ def main(args: list[str]) -> None:
             "Grouping | expression: Expr",
             "Literal  | value: object",
             "Unary    | operator: Token, right: Expr",
+            "Variable | name: Token",
         ],
         ["from pylox.token import Token\n"],
     )
@@ -26,8 +27,9 @@ def main(args: list[str]) -> None:
         [
             "Expression | expression: Expr",
             "Print      | expression: Expr",
+            "Var        | name: Token, initializer: Expr",  # TODO initialize: Expr | None
         ],
-        ["from pylox.expr import Expr\n"],
+        ["from pylox.expr import Expr\n", "from pylox.token import Token\n"],
     )
 
 

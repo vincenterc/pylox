@@ -1,7 +1,8 @@
 from typing import Final
 
+from pylox import stmt
 from pylox.error_handler import ErrorHandler
-from pylox.expr import Binary, Expr, Grouping, Literal, Unary
+from pylox.expr import Binary, Expr, Grouping, Literal, Unary, Variable
 from pylox.stmt import Expression, Print, Stmt
 from pylox.token import Token
 from pylox.token_type import TokenType
@@ -20,12 +21,23 @@ class Parser:
     def parse(self) -> list[Stmt]:
         statements: list[Stmt] = []
         while not self._is_at_end():
-            statements.append(self._statement())
+            # TODO fix type error
+            statements.append(self._declaration())  # type: ignore[arg-type]
 
         return statements
 
     def _expression(self) -> Expr:
         return self._equality()
+
+    def _declaration(self) -> Stmt | None:
+        try:
+            if self._match(TokenType.VAR):
+                return self._var_declaration()
+
+            return self._statement()
+        except Parser._ParseError:
+            self._synchronize()
+            return None
 
     def _statement(self) -> Stmt:
         if self._match(TokenType.PRINT):
@@ -37,6 +49,16 @@ class Parser:
         value = self._expression()
         self._consume(TokenType.SEMICOLON, "Expect ';' after value.")
         return Print(value)
+
+    def _var_declaration(self) -> Stmt:
+        name = self._consume(TokenType.IDENTIFIER, "Expect variable name.")
+
+        initializer: Expr | None = None
+        if self._match(TokenType.EQUAL):
+            initializer = self._expression()
+
+        self._consume(TokenType.SEMICOLON, "Expect ';' after variable declaration.")
+        return stmt.Var(name, initializer)
 
     def _expression_statement(self) -> Stmt:
         expr = self._expression()
@@ -106,6 +128,9 @@ class Parser:
 
         if self._match(TokenType.NUMBER, TokenType.STRING):
             return Literal(self._previous().literal)
+
+        if self._match(TokenType.IDENTIFIER):
+            return Variable(self._previous())
 
         if self._match(TokenType.LEFT_PAREN):
             expr = self._expression()

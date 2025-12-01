@@ -1,5 +1,6 @@
 from typing import cast
 from pylox import expr, stmt
+from pylox.environment import Environment
 from pylox.error_handler import ErrorHandler
 from pylox.runtime_error import RuntimeErr
 from pylox.token import Token
@@ -7,6 +8,8 @@ from pylox.token_type import TokenType
 
 
 class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
+    _environment = Environment()
+
     def interpret(self, statements: list[stmt.Stmt]) -> None:
         try:
             for statement in statements:
@@ -29,6 +32,9 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
 
         # Unreachable
         return None
+
+    def visit_variable_expr(self, expr: expr.Variable):
+        return self._environment.get(expr.name)
 
     def _check_number_operand(self, operator: Token, operand: object) -> None:
         if isinstance(operand, float):
@@ -82,6 +88,13 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
     def visit_print_stmt(self, stmt: stmt.Print) -> None:
         value = self._evaluate(stmt.expression)
         print(self._stringify(value))
+
+    def visit_var_stmt(self, stmt: stmt.Var) -> None:
+        value: object = None
+        if stmt.initializer is not None:
+            value = self._evaluate(stmt.initializer)
+
+        self._environment.define(stmt.name.lexeme, value)
 
     def visit_binary_expr(self, expr: expr.Binary) -> object:
         left = self._evaluate(expr.left)

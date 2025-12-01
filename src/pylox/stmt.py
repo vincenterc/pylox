@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from typing import Generic, TypeVar
 
 from pylox.expr import Expr
+from pylox.token import Token
 
 
 R = TypeVar("R")
@@ -12,6 +13,8 @@ class Visitor(ABC, Generic[R]):
     def visit_expression_stmt(self, stmt: Expression) -> R: ...
     @abstractmethod
     def visit_print_stmt(self, stmt: Print) -> R: ...
+    @abstractmethod
+    def visit_var_stmt(self, stmt: Var) -> R: ...
 
 
 class Stmt(ABC):
@@ -33,3 +36,12 @@ class Print(Stmt):
 
     def accept(self, visitor: Visitor[R]) -> R:
         return visitor.visit_print_stmt(self)
+
+
+class Var(Stmt):
+    def __init__(self, name: Token, initializer: Expr | None):
+        self.name = name
+        self.initializer = initializer
+
+    def accept(self, visitor: Visitor[R]) -> R:
+        return visitor.visit_var_stmt(self)
