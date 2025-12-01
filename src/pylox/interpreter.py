@@ -13,7 +13,7 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
     def interpret(self, statements: list[stmt.Stmt]) -> None:
         try:
             for statement in statements:
-                self._excute(statement)
+                self._execute(statement)
         except RuntimeErr as error:
             ErrorHandler.runtime_error(error)
 
@@ -79,7 +79,7 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
     def _evaluate(self, expr: expr.Expr) -> object:
         return expr.accept(self)
 
-    def _excute(self, stmt: stmt.Stmt) -> None:
+    def _execute(self, stmt: stmt.Stmt) -> None:
         stmt.accept(self)
 
     def visit_expression_stmt(self, stmt: stmt.Expression) -> None:
