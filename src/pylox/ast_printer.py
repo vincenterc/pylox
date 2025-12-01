@@ -16,7 +16,6 @@ class AstPrinter(Visitor[str]):
     def visit_literal_expr(self, expr: Literal) -> str:
         if expr.value is None:
             return "nil"
-        # TODO
         return str(expr.value)
 
     def visit_unary_expr(self, expr: Unary) -> str:
