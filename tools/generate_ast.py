@@ -12,11 +12,11 @@ def main(args: list[str]) -> None:
         output_dir,
         "Expr",
         [
-            "Binary   | left: Expr, operator: Token, right: Expr",
-            "Grouping | expression: Expr",
-            "Literal  | value: object",
-            "Unary    | operator: Token, right: Expr",
-            "Variable | name: Token",
+            "Binary   - left: Expr, operator: Token, right: Expr",
+            "Grouping - expression: Expr",
+            "Literal  - value: object",
+            "Unary    - operator: Token, right: Expr",
+            "Variable - name: Token",
         ],
         ["from pylox.token import Token\n"],
     )
@@ -25,9 +25,9 @@ def main(args: list[str]) -> None:
         output_dir,
         "Stmt",
         [
-            "Expression | expression: Expr",
-            "Print      | expression: Expr",
-            "Var        | name: Token, initializer: Expr",  # TODO initialize: Expr | None
+            "Expression - expression: Expr",
+            "Print      - expression: Expr",
+            "Var        - name: Token, initializer: Expr | None",
         ],
         ["from pylox.expr import Expr\n", "from pylox.token import Token\n"],
     )
@@ -60,8 +60,8 @@ def define_ast(
         # The AST classes
         for type in types:
             f.write("\n\n")
-            class_name = type.split("|")[0].strip()
-            fields = type.split("|")[1].strip()
+            class_name = type.split("-")[0].strip()
+            fields = type.split("-")[1].strip()
             define_type(f, base_name, class_name, fields)
 
 
@@ -69,7 +69,7 @@ def define_visitor(f: TextIO, base_name: str, types: list[str]) -> None:
     f.write("class Visitor(ABC, Generic[R]):\n")
 
     for type in types:
-        type_name = type.split("|")[0].strip()
+        type_name = type.split("-")[0].strip()
         f.write("    @abstractmethod\n")
         f.write(
             f"    def visit_{type_name.lower()}_{base_name.lower()}(self, {base_name.lower()}: {type_name}) -> R: ...\n"
