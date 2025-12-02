@@ -3,7 +3,8 @@ import sys
 from typing import TextIO
 
 
-def main(args: list[str]) -> None:
+def main() -> None:
+    args = sys.argv[1:]
     if len(args) != 1:
         print("Usage: generate_ast <output directory>")
         sys.exit(64)
@@ -98,4 +99,4 @@ def define_type(f: TextIO, base_name: str, class_name: str, field_list: str) -> 
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()
