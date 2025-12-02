@@ -16,5 +16,12 @@ class Environment:
 
         raise RuntimeErr(name, "Undefined variable '" + name.lexeme + "'.")
 
+    def assign(self, name: Token, value: object) -> None:
+        if name.lexeme in self._values:
+            self._values[name.lexeme] = value
+            return
+
+        raise RuntimeErr(name, f"Undefined variable '{name.lexeme}'.")
+
     def define(self, name: str, value: object) -> None:
         self._values[name] = value
