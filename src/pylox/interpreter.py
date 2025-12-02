@@ -33,7 +33,7 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
         # Unreachable
         return None
 
-    def visit_variable_expr(self, expr: expr.Variable):
+    def visit_variable_expr(self, expr: expr.Variable) -> object:
         return self._environment.get(expr.name)
 
     def _check_number_operand(self, operator: Token, operand: object) -> None:
