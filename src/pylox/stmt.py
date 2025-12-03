@@ -10,6 +10,8 @@ R = TypeVar("R")
 
 class Visitor(ABC, Generic[R]):
     @abstractmethod
+    def visit_block_stmt(self, stmt: Block) -> R: ...
+    @abstractmethod
     def visit_expression_stmt(self, stmt: Expression) -> R: ...
     @abstractmethod
     def visit_print_stmt(self, stmt: Print) -> R: ...
@@ -20,6 +22,14 @@ class Visitor(ABC, Generic[R]):
 class Stmt(ABC):
     @abstractmethod
     def accept(self, visitor: Visitor[R]) -> R: ...
+
+
+class Block(Stmt):
+    def __init__(self, statements: list[Stmt]):
+        self.statements = statements
+
+    def accept(self, visitor: Visitor[R]) -> R:
+        return visitor.visit_block_stmt(self)
 
 
 class Expression(Stmt):

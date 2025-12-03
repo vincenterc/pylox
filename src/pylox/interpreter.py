@@ -82,6 +82,21 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
     def _execute(self, stmt: stmt.Stmt) -> None:
         stmt.accept(self)
 
+    def execute_block(
+        self, statements: list[stmt.Stmt], environment: Environment
+    ) -> None:
+        previous = self._environment
+        try:
+            self._environment = environment
+
+            for statement in statements:
+                self._execute(statement)
+        finally:
+            self._environment = previous
+
+    def visit_block_stmt(self, stmt: stmt.Block) -> None:
+        self.execute_block(stmt.statements, Environment(self._environment))
+
     def visit_expression_stmt(self, stmt: stmt.Expression) -> None:
         self._evaluate(stmt.expression)
 

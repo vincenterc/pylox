@@ -2,7 +2,7 @@ from typing import Final
 
 from pylox.error_handler import ErrorHandler
 from pylox.expr import Assign, Binary, Expr, Grouping, Literal, Unary, Variable
-from pylox.stmt import Expression, Print, Stmt, Var
+from pylox.stmt import Block, Expression, Print, Stmt, Var
 from pylox.token import Token
 from pylox.token_type import TokenType
 
@@ -20,7 +20,7 @@ class Parser:
     def parse(self) -> list[Stmt]:
         statements: list[Stmt] = []
         while not self._is_at_end():
-            # TODO fix type error
+            # TODO fix type error _declaration
             statements.append(self._declaration())  # type: ignore[arg-type]
 
         return statements
@@ -41,6 +41,8 @@ class Parser:
     def _statement(self) -> Stmt:
         if self._match(TokenType.PRINT):
             return self._print_statement()
+        if self._match(TokenType.LEFT_BRACE):
+            return Block(self._block())
 
         return self._expression_statement()
 
@@ -63,6 +65,16 @@ class Parser:
         expr = self._expression()
         self._consume(TokenType.SEMICOLON, "Expect ';' after value.")
         return Expression(expr)
+
+    def _block(self) -> list[Stmt]:
+        statements: list[Stmt] = []
+
+        while (not self._check(TokenType.RIGHT_BRACE)) and (not self._is_at_end()):
+            # TODO fix type error _declaration
+            statements.append(self._declaration())  # type: ignore[arg-type]
+
+        self._consume(TokenType.RIGHT_BRACE, "Expect '}' after block.")
+        return statements
 
     def _assignment(self) -> Expr:
         expr = self._equality()
