@@ -2,7 +2,7 @@ from typing import Final
 
 from pylox.error_handler import ErrorHandler
 from pylox.expr import Assign, Binary, Expr, Grouping, Literal, Unary, Variable
-from pylox.stmt import Block, Expression, Print, Stmt, Var
+from pylox.stmt import Block, Expression, If, Print, Stmt, Var
 from pylox.token import Token
 from pylox.token_type import TokenType
 
@@ -39,12 +39,26 @@ class Parser:
             return None
 
     def _statement(self) -> Stmt:
+        if self._match(TokenType.IF):
+            return self._if_statement()
         if self._match(TokenType.PRINT):
             return self._print_statement()
         if self._match(TokenType.LEFT_BRACE):
             return Block(self._block())
 
         return self._expression_statement()
+
+    def _if_statement(self) -> Stmt:
+        self._consume(TokenType.LEFT_PAREN, "Expect '(' after 'if'.")
+        condition = self._expression()
+        self._consume(TokenType.RIGHT_PAREN, "Expect ')' after if condition.")
+
+        then_branch = self._statement()
+        else_branch = None
+        if self._match(TokenType.ELSE):
+            else_branch = self._statement()
+
+        return If(condition, then_branch, else_branch)
 
     def _print_statement(self) -> Stmt:
         value = self._expression()

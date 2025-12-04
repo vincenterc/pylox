@@ -14,6 +14,8 @@ class Visitor(ABC, Generic[R]):
     @abstractmethod
     def visit_expression_stmt(self, stmt: Expression) -> R: ...
     @abstractmethod
+    def visit_if_stmt(self, stmt: If) -> R: ...
+    @abstractmethod
     def visit_print_stmt(self, stmt: Print) -> R: ...
     @abstractmethod
     def visit_var_stmt(self, stmt: Var) -> R: ...
@@ -38,6 +40,16 @@ class Expression(Stmt):
 
     def accept(self, visitor: Visitor[R]) -> R:
         return visitor.visit_expression_stmt(self)
+
+
+class If(Stmt):
+    def __init__(self, condition: Expr, then_branch: Stmt, else_branch: Stmt | None):
+        self.condition = condition
+        self.then_branch = then_branch
+        self.else_branch = else_branch
+
+    def accept(self, visitor: Visitor[R]) -> R:
+        return visitor.visit_if_stmt(self)
 
 
 class Print(Stmt):

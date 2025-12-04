@@ -100,6 +100,12 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
     def visit_expression_stmt(self, stmt: stmt.Expression) -> None:
         self._evaluate(stmt.expression)
 
+    def visit_if_stmt(self, stmt: stmt.If) -> None:
+        if self._is_truthy(self._evaluate(stmt.condition)):
+            self._execute(stmt.then_branch)
+        elif stmt.else_branch is not None:
+            self._execute(stmt.else_branch)
+
     def visit_print_stmt(self, stmt: stmt.Print) -> None:
         value = self._evaluate(stmt.expression)
         print(self._stringify(value))
