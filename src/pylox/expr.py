@@ -17,6 +17,8 @@ class Visitor(ABC, Generic[R]):
     @abstractmethod
     def visit_literal_expr(self, expr: Literal) -> R: ...
     @abstractmethod
+    def visit_logical_expr(self, expr: Logical) -> R: ...
+    @abstractmethod
     def visit_unary_expr(self, expr: Unary) -> R: ...
     @abstractmethod
     def visit_variable_expr(self, expr: Variable) -> R: ...
@@ -60,6 +62,16 @@ class Literal(Expr):
 
     def accept(self, visitor: Visitor[R]) -> R:
         return visitor.visit_literal_expr(self)
+
+
+class Logical(Expr):
+    def __init__(self, left: Expr, operator: Token, right: Expr):
+        self.left = left
+        self.operator = operator
+        self.right = right
+
+    def accept(self, visitor: Visitor[R]) -> R:
+        return visitor.visit_logical_expr(self)
 
 
 class Unary(Expr):
