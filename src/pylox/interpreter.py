@@ -129,6 +129,10 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
 
         self._environment.define(stmt.name.lexeme, value)
 
+    def visit_while_stmt(self, stmt: stmt.While) -> None:
+        while self._is_truthy(self._evaluate(stmt.condition)):
+            self._execute(stmt.body)
+
     def visit_assign_expr(self, expr: expr.Assign) -> object:
         value = self._evaluate(expr.value)
         self._environment.assign(expr.name, value)

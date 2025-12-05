@@ -33,6 +33,7 @@ def main() -> None:
             "If         - condition: Expr, then_branch: Stmt, else_branch: Stmt | None",
             "Print      - expression: Expr",
             "Var        - name: Token, initializer: Expr | None",
+            "While      - condition: Expr, body: Stmt",
         ],
         ["from pylox.expr import Expr\n", "from pylox.token import Token\n"],
     )
