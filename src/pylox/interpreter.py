@@ -1,4 +1,6 @@
-from typing import cast
+import time
+from typing import Final, cast
+
 from pylox import expr, stmt
 from pylox.environment import Environment
 from pylox.error_handler import ErrorHandler
@@ -9,7 +11,13 @@ from pylox.token_type import TokenType
 
 
 class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
-    _environment = Environment()
+    globals: Final[Environment]
+    _environment: Environment
+
+    def __init__(self) -> None:
+        self.globals = Environment()
+        self._environment = self.globals
+        self.globals.define("clock", Clock())
 
     def interpret(self, statements: list[stmt.Stmt]) -> None:
         try:
@@ -199,3 +207,14 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
             )
 
         return function.call(self, arguments)
+
+
+class Clock(LoxCallable):
+    def arity(self) -> int:
+        return 0
+
+    def call(self, interpreter: Interpreter, arguments: list[object]) -> object:
+        return time.time()
+
+    def __str__(self) -> str:
+        return "<native fn>"
