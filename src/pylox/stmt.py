@@ -14,6 +14,8 @@ class Visitor(ABC, Generic[R]):
     @abstractmethod
     def visit_expression_stmt(self, stmt: Expression) -> R: ...
     @abstractmethod
+    def visit_function_stmt(self, stmt: Function) -> R: ...
+    @abstractmethod
     def visit_if_stmt(self, stmt: If) -> R: ...
     @abstractmethod
     def visit_print_stmt(self, stmt: Print) -> R: ...
@@ -42,6 +44,16 @@ class Expression(Stmt):
 
     def accept(self, visitor: Visitor[R]) -> R:
         return visitor.visit_expression_stmt(self)
+
+
+class Function(Stmt):
+    def __init__(self, name: Token, params: list[Token], body: list[Stmt]):
+        self.name = name
+        self.params = params
+        self.body = body
+
+    def accept(self, visitor: Visitor[R]) -> R:
+        return visitor.visit_function_stmt(self)
 
 
 class If(Stmt):
