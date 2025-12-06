@@ -2,6 +2,7 @@ from typing import cast
 from pylox import expr, stmt
 from pylox.environment import Environment
 from pylox.error_handler import ErrorHandler
+from pylox.lox_callable import LoxCallable
 from pylox.runtime_error import RuntimeErr
 from pylox.token import Token
 from pylox.token_type import TokenType
@@ -179,3 +180,22 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
 
         # Unreachable.
         return None
+
+    def visit_call_expr(self, expr: expr.Call) -> object:
+        callee = self._evaluate(expr.callee)
+
+        arguments = []
+        for argument in expr.arguments:
+            arguments.append(self._evaluate(argument))
+
+        if not isinstance(callee, LoxCallable):
+            raise RuntimeErr(expr.paren, "Can only call functions and classes.")
+
+        function = callee
+        if len(arguments) != function.arity():
+            raise RuntimeErr(
+                expr.paren,
+                f"Expected {function.arity()} arguments but got {len(arguments)} .",
+            )
+
+        return function.call(self, arguments)

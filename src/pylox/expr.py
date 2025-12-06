@@ -13,6 +13,8 @@ class Visitor(ABC, Generic[R]):
     @abstractmethod
     def visit_binary_expr(self, expr: Binary) -> R: ...
     @abstractmethod
+    def visit_call_expr(self, expr: Call) -> R: ...
+    @abstractmethod
     def visit_grouping_expr(self, expr: Grouping) -> R: ...
     @abstractmethod
     def visit_literal_expr(self, expr: Literal) -> R: ...
@@ -46,6 +48,16 @@ class Binary(Expr):
 
     def accept(self, visitor: Visitor[R]) -> R:
         return visitor.visit_binary_expr(self)
+
+
+class Call(Expr):
+    def __init__(self, callee: Expr, paren: Token, arguments: list[Expr]):
+        self.callee = callee
+        self.paren = paren
+        self.arguments = arguments
+
+    def accept(self, visitor: Visitor[R]) -> R:
+        return visitor.visit_call_expr(self)
 
 
 class Grouping(Expr):
