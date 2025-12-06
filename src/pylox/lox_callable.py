@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING
 
-from pylox.interpreter import Interpreter
+if TYPE_CHECKING:
+    from pylox.interpreter import Interpreter
 
 
 class LoxCallable(ABC):

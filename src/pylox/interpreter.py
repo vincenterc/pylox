@@ -5,6 +5,7 @@ from pylox import expr, stmt
 from pylox.environment import Environment
 from pylox.error_handler import ErrorHandler
 from pylox.lox_callable import LoxCallable
+from pylox.lox_function import LoxFunction
 from pylox.runtime_error import RuntimeErr
 from pylox.token import Token
 from pylox.token_type import TokenType
@@ -120,6 +121,10 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
 
     def visit_expression_stmt(self, stmt: stmt.Expression) -> None:
         self._evaluate(stmt.expression)
+
+    def visit_function_stmt(self, stmt: stmt.Function) -> None:
+        function = LoxFunction(stmt)
+        self._environment.define(stmt.name.lexeme, function)
 
     def visit_if_stmt(self, stmt: stmt.If) -> None:
         if self._is_truthy(self._evaluate(stmt.condition)):
