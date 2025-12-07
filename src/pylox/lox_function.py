@@ -12,8 +12,10 @@ if TYPE_CHECKING:
 
 class LoxFunction(LoxCallable):
     _declaration: Final[Function]
+    _closure: Final[Environment]
 
-    def __init__(self, declaration: Function):
+    def __init__(self, declaration: Function, closure: Environment):
+        self._closure = closure
         self._declaration = declaration
 
     def __str__(self) -> str:
@@ -23,7 +25,7 @@ class LoxFunction(LoxCallable):
         return len(self._declaration.params)
 
     def call(self, interpreter: Interpreter, arguments: list[object]) -> object:
-        environment = Environment(interpreter.globals)
+        environment = Environment(self._closure)
         for param, arg in zip(self._declaration.params, arguments):
             environment.define(param.lexeme, arg)
 

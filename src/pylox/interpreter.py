@@ -124,7 +124,7 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
         self._evaluate(stmt.expression)
 
     def visit_function_stmt(self, stmt: stmt.Function) -> None:
-        function = LoxFunction(stmt)
+        function = LoxFunction(stmt, self._environment)
         self._environment.define(stmt.name.lexeme, function)
 
     def visit_if_stmt(self, stmt: stmt.If) -> None:
