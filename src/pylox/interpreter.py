@@ -6,6 +6,7 @@ from pylox.environment import Environment
 from pylox.error_handler import ErrorHandler
 from pylox.lox_callable import LoxCallable
 from pylox.lox_function import LoxFunction
+from pylox.return_value import Return
 from pylox.runtime_error import RuntimeErr
 from pylox.token import Token
 from pylox.token_type import TokenType
@@ -135,6 +136,13 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
     def visit_print_stmt(self, stmt: stmt.Print) -> None:
         value = self._evaluate(stmt.expression)
         print(self._stringify(value))
+
+    def visit_return_stmt(self, stmt: stmt.Return) -> None:
+        value: object = None
+        if stmt.value is not None:
+            value = self._evaluate(stmt.value)
+
+        raise Return(value)
 
     def visit_var_stmt(self, stmt: stmt.Var) -> None:
         value: object = None

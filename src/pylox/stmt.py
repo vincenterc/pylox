@@ -20,6 +20,8 @@ class Visitor(ABC, Generic[R]):
     @abstractmethod
     def visit_print_stmt(self, stmt: Print) -> R: ...
     @abstractmethod
+    def visit_return_stmt(self, stmt: Return) -> R: ...
+    @abstractmethod
     def visit_var_stmt(self, stmt: Var) -> R: ...
     @abstractmethod
     def visit_while_stmt(self, stmt: While) -> R: ...
@@ -72,6 +74,15 @@ class Print(Stmt):
 
     def accept(self, visitor: Visitor[R]) -> R:
         return visitor.visit_print_stmt(self)
+
+
+class Return(Stmt):
+    def __init__(self, keyword: Token, value: Expr | None):
+        self.keyword = keyword
+        self.value = value
+
+    def accept(self, visitor: Visitor[R]) -> R:
+        return visitor.visit_return_stmt(self)
 
 
 class Var(Stmt):

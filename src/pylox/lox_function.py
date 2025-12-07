@@ -2,6 +2,8 @@ from typing import TYPE_CHECKING, Final
 
 from pylox.environment import Environment
 from pylox.lox_callable import LoxCallable
+from pylox.return_value import Return
+
 
 if TYPE_CHECKING:
     from pylox.interpreter import Interpreter
@@ -25,5 +27,8 @@ class LoxFunction(LoxCallable):
         for param, arg in zip(self._declaration.params, arguments):
             environment.define(param.lexeme, arg)
 
-        interpreter.execute_block(self._declaration.body, environment)
+        try:
+            interpreter.execute_block(self._declaration.body, environment)
+        except Return as return_value:
+            return return_value.value
         return None

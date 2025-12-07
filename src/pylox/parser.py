@@ -12,7 +12,7 @@ from pylox.expr import (
     Unary,
     Variable,
 )
-from pylox.stmt import Block, Expression, Function, If, Print, Stmt, Var, While
+from pylox.stmt import Block, Expression, Function, If, Print, Return, Stmt, Var, While
 from pylox.token import Token
 from pylox.token_type import TokenType
 
@@ -57,6 +57,8 @@ class Parser:
             return self._if_statement()
         if self._match(TokenType.PRINT):
             return self._print_statement()
+        if self._match(TokenType.RETURN):
+            return self._return_statement()
         if self._match(TokenType.WHILE):
             return self._while_statement()
         if self._match(TokenType.LEFT_BRACE):
@@ -114,6 +116,15 @@ class Parser:
         value = self._expression()
         self._consume(TokenType.SEMICOLON, "Expect ';' after value.")
         return Print(value)
+
+    def _return_statement(self) -> Stmt:
+        keyword = self._previous()
+        value: Expr | None = None
+        if not self._check(TokenType.SEMICOLON):
+            value = self._expression()
+
+        self._consume(TokenType.SEMICOLON, "Expect ';' after return value.")
+        return Return(keyword, value)
 
     def _var_declaration(self) -> Stmt:
         name = self._consume(TokenType.IDENTIFIER, "Expect variable name.")
