@@ -15,11 +15,13 @@ from pylox.token_type import TokenType
 class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
     globals: Final[Environment]
     _environment: Environment
+    _locals: Final[dict[expr.Expr, int]]
 
     def __init__(self) -> None:
         self.globals = Environment()
         self._environment = self.globals
         self.globals.define("clock", Clock())
+        self._locals = {}
 
     def interpret(self, statements: list[stmt.Stmt]) -> None:
         try:
@@ -57,7 +59,14 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
         return None
 
     def visit_variable_expr(self, expr: expr.Variable) -> object:
-        return self._environment.get(expr.name)
+        return self._look_up_variable(expr.name, expr)
+
+    def _look_up_variable(self, name: Token, expr: expr.Expr) -> object:
+        distance = self._locals.get(expr)
+        if distance is not None:
+            return self._environment.get_at(distance, name.lexeme)
+        else:
+            return self.globals.get(name)
 
     def _check_number_operand(self, operator: Token, operand: object) -> None:
         if isinstance(operand, float):
@@ -104,6 +113,9 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
 
     def _execute(self, stmt: stmt.Stmt) -> None:
         stmt.accept(self)
+
+    def resolve(self, expr: expr.Expr, depth: int) -> None:
+        self._locals[expr] = depth
 
     def execute_block(
         self, statements: list[stmt.Stmt], environment: Environment
@@ -157,6 +169,13 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
 
     def visit_assign_expr(self, expr: expr.Assign) -> object:
         value = self._evaluate(expr.value)
+
+        distance = self._locals.get(expr)
+        if distance is not None:
+            self._environment.assign_at(distance, expr.name, value)
+        else:
+            self.globals.assign(expr.name, value)
+
         self._environment.assign(expr.name, value)
         return value
 

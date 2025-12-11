@@ -1,4 +1,4 @@
-from typing import Final
+from typing import Final, cast
 
 from pylox.runtime_error import RuntimeErr
 from pylox.token import Token
@@ -34,3 +34,16 @@ class Environment:
 
     def define(self, name: str, value: object) -> None:
         self._values[name] = value
+
+    def ancestor(self, distance: int) -> Environment:
+        environment = self
+        for i in range(distance):
+            environment = cast(Environment, environment.enclosing)
+
+        return environment
+
+    def get_at(self, distance: int, name: str) -> object:
+        return self.ancestor(distance)._values.get(name)
+
+    def assign_at(self, distance: int, name: Token, value: object) -> None:
+        self.ancestor(distance)._values[name.lexeme] = value

@@ -5,6 +5,7 @@ from typing import Final
 from pylox.error_handler import ErrorHandler
 from pylox.interpreter import Interpreter
 from pylox.parser import Parser
+from pylox.resolver import Resolver
 from pylox.scanner import Scanner
 
 
@@ -51,6 +52,9 @@ def _run(source: str) -> None:
     # Stop if there was a syntax error.
     if ErrorHandler.had_error:
         return
+
+    resolver = Resolver(_interpreter)
+    resolver.resolve(statements)
 
     _interpreter.interpret(statements)
 
