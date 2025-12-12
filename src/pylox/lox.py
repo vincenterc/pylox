@@ -56,6 +56,10 @@ def _run(source: str) -> None:
     resolver = Resolver(_interpreter)
     resolver.resolve(statements)
 
+    # Stop if there was a resolution error.
+    if ErrorHandler.had_error:
+        return
+
     _interpreter.interpret(statements)
 
 

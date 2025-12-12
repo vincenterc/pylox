@@ -1,3 +1,4 @@
+from enum import Enum
 from typing import Final
 
 from pylox import expr, stmt
@@ -7,8 +8,11 @@ from pylox.token import Token
 
 
 class Resolver(expr.Visitor[None], stmt.Visitor[None]):
+    _FunctionType = Enum("_FunctionType", "NONE FUNCTION")
+
     _interpreter: Final[Interpreter]
     _scopes: Final[list[dict[str, bool]]]
+    _current_function = _FunctionType.NONE
 
     def __init__(self, interpreter: Interpreter):
         self._interpreter = interpreter
@@ -30,7 +34,7 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
         self._declare(stmt.name)
         self._define(stmt.name)
 
-        self._resolve_function(stmt)
+        self._resolve_function(stmt, self._FunctionType.FUNCTION)
 
     def visit_if_stmt(self, stmt: stmt.If) -> None:
         self._resolve(stmt.condition)
@@ -42,6 +46,9 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
         self._resolve(stmt.expression)
 
     def visit_return_stmt(self, stmt: stmt.Return) -> None:
+        if self._current_function == self._FunctionType.NONE:
+            ErrorHandler.parse_error(stmt.keyword, "Can't return from top-level code.")
+
         if stmt.value is not None:
             self._resolve(stmt.value)
 
@@ -93,13 +100,17 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
     def _resolve(self, node: stmt.Stmt | expr.Expr) -> None:
         node.accept(self)
 
-    def _resolve_function(self, function: stmt.Function) -> None:
+    def _resolve_function(self, function: stmt.Function, type: _FunctionType) -> None:
+        enclosing_function = self._current_function
+        self._current_function = type
+
         self._begin_scope()
         for param in function.params:
             self._declare(param)
             self._define(param)
         self.resolve(function.body)
         self._end_scope()
+        self._current_function = enclosing_function
 
     def _begin_scope(self) -> None:
         self._scopes.append({})
@@ -112,6 +123,11 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
             return
 
         scope = self._scopes[-1]
+        if name.lexeme in scope:
+            ErrorHandler.parse_error(
+                name, "Already a variable with this name in this scope."
+            )
+
         scope[name.lexeme] = False
 
     def _define(self, name: Token) -> None:
