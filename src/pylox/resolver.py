@@ -27,6 +27,10 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
         self.resolve(stmt.statements)
         self._end_scope()
 
+    def visit_class_stmt(self, stmt: stmt.Class) -> None:
+        self._declare(stmt.name)
+        self._define(stmt.name)
+
     def visit_expression_stmt(self, stmt: stmt.Expression) -> None:
         self._resolve(stmt.expression)
 

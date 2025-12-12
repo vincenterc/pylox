@@ -12,6 +12,8 @@ class Visitor(ABC, Generic[R]):
     @abstractmethod
     def visit_block_stmt(self, stmt: Block) -> R: ...
     @abstractmethod
+    def visit_class_stmt(self, stmt: Class) -> R: ...
+    @abstractmethod
     def visit_expression_stmt(self, stmt: Expression) -> R: ...
     @abstractmethod
     def visit_function_stmt(self, stmt: Function) -> R: ...
@@ -38,6 +40,15 @@ class Block(Stmt):
 
     def accept(self, visitor: Visitor[R]) -> R:
         return visitor.visit_block_stmt(self)
+
+
+class Class(Stmt):
+    def __init__(self, name: Token, methods: list[Function]):
+        self.name = name
+        self.methods = methods
+
+    def accept(self, visitor: Visitor[R]) -> R:
+        return visitor.visit_class_stmt(self)
 
 
 class Expression(Stmt):

@@ -30,11 +30,12 @@ def main() -> None:
         "Stmt",
         [
             "Block      - statements: list[Stmt]",
+            "Class      - name: Token, methods: list[Function]",
             "Expression - expression: Expr",
             "Function   - name: Token, params: list[Token], body: list[Stmt]",
             "If         - condition: Expr, then_branch: Stmt, else_branch: Stmt | None",
             "Print      - expression: Expr",
-            "Return     - keyword: Token, value: Expr",
+            "Return     - keyword: Token, value: Expr | None",
             "Var        - name: Token, initializer: Expr | None",
             "While      - condition: Expr, body: Stmt",
         ],

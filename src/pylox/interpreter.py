@@ -5,6 +5,7 @@ from pylox import expr, stmt
 from pylox.environment import Environment
 from pylox.error_handler import ErrorHandler
 from pylox.lox_callable import LoxCallable
+from pylox.lox_class import LoxClass
 from pylox.lox_function import LoxFunction
 from pylox.return_value import Return
 from pylox.runtime_error import RuntimeErr
@@ -131,6 +132,11 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
 
     def visit_block_stmt(self, stmt: stmt.Block) -> None:
         self.execute_block(stmt.statements, Environment(self._environment))
+
+    def visit_class_stmt(self, stmt: stmt.Class) -> None:
+        self._environment.define(stmt.name.lexeme, None)
+        klass = LoxClass(stmt.name.lexeme)
+        self._environment.assign(stmt.name, klass)
 
     def visit_expression_stmt(self, stmt: stmt.Expression) -> None:
         self._evaluate(stmt.expression)
