@@ -8,7 +8,7 @@ from pylox.token import Token
 
 
 class Resolver(expr.Visitor[None], stmt.Visitor[None]):
-    _FunctionType = Enum("_FunctionType", "NONE FUNCTION")
+    _FunctionType = Enum("_FunctionType", "NONE FUNCTION METHOD")
 
     _interpreter: Final[Interpreter]
     _scopes: Final[list[dict[str, bool]]]
@@ -29,6 +29,11 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
 
     def visit_class_stmt(self, stmt: stmt.Class) -> None:
         self._declare(stmt.name)
+
+        for method in stmt.methods:
+            declaration = self._FunctionType.METHOD
+            self._resolve_function(method, declaration)
+
         self._define(stmt.name)
 
     def visit_expression_stmt(self, stmt: stmt.Expression) -> None:

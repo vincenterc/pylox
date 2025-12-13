@@ -146,7 +146,13 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
 
     def visit_class_stmt(self, stmt: stmt.Class) -> None:
         self._environment.define(stmt.name.lexeme, None)
-        klass = LoxClass(stmt.name.lexeme)
+
+        methods: dict[str, LoxFunction] = {}
+        for method in stmt.methods:
+            function = LoxFunction(method, self._environment)
+            methods[method.name.lexeme] = function
+
+        klass = LoxClass(stmt.name.lexeme, methods)
         self._environment.assign(stmt.name, klass)
 
     def visit_expression_stmt(self, stmt: stmt.Expression) -> None:

@@ -20,6 +20,10 @@ class LoxInstance:
         if name.lexeme in self._fields:
             return self._fields.get(name.lexeme)
 
+        method = self._klass.find_method(name.lexeme)
+        if method is not None:
+            return method
+
         raise RuntimeErr(name, f"Undefined property '{name.lexeme}'.")
 
     def set(self, name: Token, value: object) -> None:
