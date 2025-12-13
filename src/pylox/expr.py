@@ -15,11 +15,15 @@ class Visitor(ABC, Generic[R]):
     @abstractmethod
     def visit_call_expr(self, expr: Call) -> R: ...
     @abstractmethod
+    def visit_get_expr(self, expr: Get) -> R: ...
+    @abstractmethod
     def visit_grouping_expr(self, expr: Grouping) -> R: ...
     @abstractmethod
     def visit_literal_expr(self, expr: Literal) -> R: ...
     @abstractmethod
     def visit_logical_expr(self, expr: Logical) -> R: ...
+    @abstractmethod
+    def visit_set_expr(self, expr: Set) -> R: ...
     @abstractmethod
     def visit_unary_expr(self, expr: Unary) -> R: ...
     @abstractmethod
@@ -60,6 +64,15 @@ class Call(Expr):
         return visitor.visit_call_expr(self)
 
 
+class Get(Expr):
+    def __init__(self, obj: Expr, name: Token):
+        self.obj = obj
+        self.name = name
+
+    def accept(self, visitor: Visitor[R]) -> R:
+        return visitor.visit_get_expr(self)
+
+
 class Grouping(Expr):
     def __init__(self, expression: Expr):
         self.expression = expression
@@ -84,6 +97,16 @@ class Logical(Expr):
 
     def accept(self, visitor: Visitor[R]) -> R:
         return visitor.visit_logical_expr(self)
+
+
+class Set(Expr):
+    def __init__(self, obj: Expr, name: Token, value: Expr):
+        self.obj = obj
+        self.name = name
+        self.value = value
+
+    def accept(self, visitor: Visitor[R]) -> R:
+        return visitor.visit_set_expr(self)
 
 
 class Unary(Expr):

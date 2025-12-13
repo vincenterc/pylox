@@ -7,6 +7,7 @@ from pylox.error_handler import ErrorHandler
 from pylox.lox_callable import LoxCallable
 from pylox.lox_class import LoxClass
 from pylox.lox_function import LoxFunction
+from pylox.lox_instance import LoxInstance
 from pylox.return_value import Return
 from pylox.runtime_error import RuntimeErr
 from pylox.token import Token
@@ -45,6 +46,16 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
                 return left
 
         return self._evaluate(expr.right)
+
+    def visit_set_expr(self, expr: expr.Set) -> object:
+        obj = self._evaluate(expr.obj)
+
+        if not isinstance(obj, LoxInstance):
+            raise RuntimeErr(expr.name, "Only instances have fields.")
+
+        value = self._evaluate(expr.value)
+        obj.set(expr.name, value)
+        return value
 
     def visit_unary_expr(self, expr: expr.Unary) -> object:
         right = self._evaluate(expr.right)
@@ -245,6 +256,13 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
             )
 
         return function.call(self, arguments)
+
+    def visit_get_expr(self, expr: expr.Get) -> object:
+        obj = self._evaluate(expr.obj)
+        if isinstance(obj, LoxInstance):
+            return obj.get(expr.name)
+
+        raise RuntimeErr(expr.name, "Only instances have properties.")
 
 
 class Clock(LoxCallable):

@@ -80,6 +80,9 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
         for argument in expr.arguments:
             self._resolve(argument)
 
+    def visit_get_expr(self, expr: expr.Get) -> None:
+        self._resolve(expr.obj)
+
     def visit_grouping_expr(self, expr: expr.Grouping) -> None:
         self._resolve(expr.expression)
 
@@ -89,6 +92,10 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
     def visit_logical_expr(self, expr: expr.Logical) -> None:
         self._resolve(expr.left)
         self._resolve(expr.right)
+
+    def visit_set_expr(self, expr: expr.Set) -> None:
+        self._resolve(expr.value)
+        self._resolve(expr.obj)
 
     def visit_unary_expr(self, expr: expr.Unary) -> None:
         self._resolve(expr.right)
