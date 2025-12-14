@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING, Final
 
 from pylox.environment import Environment
 from pylox.lox_callable import LoxCallable
+from pylox.lox_instance import LoxInstance
 from pylox.return_value import Return
 
 
@@ -17,6 +18,11 @@ class LoxFunction(LoxCallable):
     def __init__(self, declaration: Function, closure: Environment):
         self._closure = closure
         self._declaration = declaration
+
+    def bind(self, instance: LoxInstance) -> LoxFunction:
+        environment = Environment(self._closure)
+        environment.define("this", instance)
+        return LoxFunction(self._declaration, environment)
 
     def __str__(self) -> str:
         return f"<fn {self._declaration.name.lexeme}>"

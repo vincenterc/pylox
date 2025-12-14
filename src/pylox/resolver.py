@@ -9,10 +9,12 @@ from pylox.token import Token
 
 class Resolver(expr.Visitor[None], stmt.Visitor[None]):
     _FunctionType = Enum("_FunctionType", "NONE FUNCTION METHOD")
+    _ClassType = Enum("_ClassType", "NONE CLASS")
 
     _interpreter: Final[Interpreter]
     _scopes: Final[list[dict[str, bool]]]
     _current_function = _FunctionType.NONE
+    _current_class = _ClassType.NONE
 
     def __init__(self, interpreter: Interpreter):
         self._interpreter = interpreter
@@ -28,13 +30,22 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
         self._end_scope()
 
     def visit_class_stmt(self, stmt: stmt.Class) -> None:
+        enclosingClass = self._current_class
+        self._current_class = self._ClassType.CLASS
+
         self._declare(stmt.name)
+        self._define(stmt.name)
+
+        self._begin_scope()
+        self._scopes[-1]["this"] = True
 
         for method in stmt.methods:
             declaration = self._FunctionType.METHOD
             self._resolve_function(method, declaration)
 
-        self._define(stmt.name)
+        self._end_scope()
+
+        self._current_class = enclosingClass
 
     def visit_expression_stmt(self, stmt: stmt.Expression) -> None:
         self._resolve(stmt.expression)
@@ -101,6 +112,15 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
     def visit_set_expr(self, expr: expr.Set) -> None:
         self._resolve(expr.value)
         self._resolve(expr.obj)
+
+    def visit_this_expr(self, expr: expr.This) -> None:
+        if self._current_class == self._ClassType.NONE:
+            ErrorHandler.parse_error(
+                expr.keyword, "Can't use 'this' outside of a class."
+            )
+            return None
+
+        self._resolve_local(expr, expr.keyword)
 
     def visit_unary_expr(self, expr: expr.Unary) -> None:
         self._resolve(expr.right)

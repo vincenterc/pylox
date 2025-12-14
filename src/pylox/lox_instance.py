@@ -22,7 +22,7 @@ class LoxInstance:
 
         method = self._klass.find_method(name.lexeme)
         if method is not None:
-            return method
+            return method.bind(self)
 
         raise RuntimeErr(name, f"Undefined property '{name.lexeme}'.")
 
