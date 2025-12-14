@@ -152,7 +152,9 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
 
         methods: dict[str, LoxFunction] = {}
         for method in stmt.methods:
-            function = LoxFunction(method, self._environment)
+            function = LoxFunction(
+                method, self._environment, method.name.lexeme == "init"
+            )
             methods[method.name.lexeme] = function
 
         klass = LoxClass(stmt.name.lexeme, methods)
@@ -162,7 +164,7 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
         self._evaluate(stmt.expression)
 
     def visit_function_stmt(self, stmt: stmt.Function) -> None:
-        function = LoxFunction(stmt, self._environment)
+        function = LoxFunction(stmt, self._environment, False)
         self._environment.define(stmt.name.lexeme, function)
 
     def visit_if_stmt(self, stmt: stmt.If) -> None:

@@ -8,7 +8,7 @@ from pylox.token import Token
 
 
 class Resolver(expr.Visitor[None], stmt.Visitor[None]):
-    _FunctionType = Enum("_FunctionType", "NONE FUNCTION METHOD")
+    _FunctionType = Enum("_FunctionType", "NONE FUNCTION INITIALIZER METHOD")
     _ClassType = Enum("_ClassType", "NONE CLASS")
 
     _interpreter: Final[Interpreter]
@@ -41,6 +41,9 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
 
         for method in stmt.methods:
             declaration = self._FunctionType.METHOD
+            if method.name.lexeme == "init":
+                declaration = self._FunctionType.INITIALIZER
+
             self._resolve_function(method, declaration)
 
         self._end_scope()
@@ -70,6 +73,11 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
             ErrorHandler.parse_error(stmt.keyword, "Can't return from top-level code.")
 
         if stmt.value is not None:
+            if self._current_function == self._FunctionType.INITIALIZER:
+                ErrorHandler.parse_error(
+                    stmt.keyword, "Can't return a value from an initializer."
+                )
+
             self._resolve(stmt.value)
 
     def visit_var_stmt(self, stmt: stmt.Var) -> None:

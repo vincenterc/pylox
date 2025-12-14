@@ -24,7 +24,15 @@ class LoxClass(LoxCallable):
         return self.name
 
     def call(self, interpreter: Interpreter, arguments: list[object]) -> object:
-        return LoxInstance(self)
+        instance = LoxInstance(self)
+        initializer = self.find_method("init")
+        if initializer is not None:
+            initializer.bind(instance).call(interpreter, arguments)
+
+        return instance
 
     def arity(self) -> int:
-        return 0
+        initiailizer = self.find_method("init")
+        if initiailizer is None:
+            return 0
+        return initiailizer.arity()
