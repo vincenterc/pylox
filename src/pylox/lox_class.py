@@ -22,7 +22,13 @@ class LoxClass(LoxCallable):
         self._methods = methods
 
     def find_method(self, name: str) -> LoxFunction | None:
-        return self._methods.get(name)
+        if name in self._methods:
+            return self._methods.get(name)
+
+        if self.superclass is not None:
+            return self.superclass.find_method(name)
+
+        return None
 
     def __str__(self) -> str:
         return self.name
