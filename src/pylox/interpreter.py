@@ -148,6 +148,12 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
         self.execute_block(stmt.statements, Environment(self._environment))
 
     def visit_class_stmt(self, stmt: stmt.Class) -> None:
+        superclass: object = None
+        if stmt.superclass is not None:
+            superclass = self._evaluate(stmt.superclass)
+            if not isinstance(superclass, LoxClass):
+                raise RuntimeErr(stmt.superclass.name, "Superclass must be a class.")
+
         self._environment.define(stmt.name.lexeme, None)
 
         methods: dict[str, LoxFunction] = {}
@@ -157,7 +163,8 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
             )
             methods[method.name.lexeme] = function
 
-        klass = LoxClass(stmt.name.lexeme, methods)
+        klass = LoxClass(stmt.name.lexeme, superclass, methods)  # type: ignore[arg-type]
+
         self._environment.assign(stmt.name, klass)
 
     def visit_expression_stmt(self, stmt: stmt.Expression) -> None:
@@ -252,7 +259,7 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
     def visit_call_expr(self, expr: expr.Call) -> object:
         callee = self._evaluate(expr.callee)
 
-        arguments = []
+        arguments: list[object] = []
         for argument in expr.arguments:
             arguments.append(self._evaluate(argument))
 

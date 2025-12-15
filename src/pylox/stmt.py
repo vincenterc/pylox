@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Generic, TypeVar
 
-from pylox.expr import Expr
+from pylox.expr import Expr, Variable
 from pylox.token import Token
 
 
@@ -43,8 +43,9 @@ class Block(Stmt):
 
 
 class Class(Stmt):
-    def __init__(self, name: Token, methods: list[Function]):
+    def __init__(self, name: Token, superclass: Variable | None, methods: list[Function]):
         self.name = name
+        self.superclass = superclass
         self.methods = methods
 
     def accept(self, visitor: Visitor[R]) -> R:

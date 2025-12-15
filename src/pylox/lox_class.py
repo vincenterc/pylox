@@ -11,9 +11,13 @@ if TYPE_CHECKING:
 
 class LoxClass(LoxCallable):
     name: Final[str]
+    superclass: Final[LoxClass | None]
     _methods: Final[dict[str, LoxFunction]]
 
-    def __init__(self, name: str, methods: dict[str, LoxFunction]):
+    def __init__(
+        self, name: str, superclass: LoxClass | None, methods: dict[str, LoxFunction]
+    ):
+        self.superclass = superclass
         self.name = name
         self._methods = methods
 

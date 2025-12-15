@@ -36,6 +36,17 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
         self._declare(stmt.name)
         self._define(stmt.name)
 
+        if (
+            stmt.superclass is not None
+            and stmt.name.lexeme == stmt.superclass.name.lexeme
+        ):
+            ErrorHandler.parse_error(
+                stmt.superclass.name, "A class can't inherit from itself."
+            )
+
+        if stmt.superclass is not None:
+            self._resolve(stmt.superclass)
+
         self._begin_scope()
         self._scopes[-1]["this"] = True
 

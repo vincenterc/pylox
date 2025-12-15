@@ -33,7 +33,7 @@ def main() -> None:
         "Stmt",
         [
             "Block      - statements: list[Stmt]",
-            "Class      - name: Token, methods: list[Function]",
+            "Class      - name: Token, superclass: Variable | None, methods: list[Function]",
             "Expression - expression: Expr",
             "Function   - name: Token, params: list[Token], body: list[Stmt]",
             "If         - condition: Expr, then_branch: Stmt, else_branch: Stmt | None",
@@ -42,7 +42,7 @@ def main() -> None:
             "Var        - name: Token, initializer: Expr | None",
             "While      - condition: Expr, body: Stmt",
         ],
-        ["from pylox.expr import Expr\n", "from pylox.token import Token\n"],
+        ["from pylox.expr import Expr, Variable\n", "from pylox.token import Token\n"],
     )
 
 
