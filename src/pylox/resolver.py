@@ -9,7 +9,7 @@ from pylox.token import Token
 
 class Resolver(expr.Visitor[None], stmt.Visitor[None]):
     _FunctionType = Enum("_FunctionType", "NONE FUNCTION INITIALIZER METHOD")
-    _ClassType = Enum("_ClassType", "NONE CLASS")
+    _ClassType = Enum("_ClassType", "NONE CLASS SUBCLASS")
 
     _interpreter: Final[Interpreter]
     _scopes: Final[list[dict[str, bool]]]
@@ -45,7 +45,12 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
             )
 
         if stmt.superclass is not None:
+            self._current_class = self._ClassType.SUBCLASS
             self._resolve(stmt.superclass)
+
+        if stmt.superclass is not None:
+            self._begin_scope()
+            self._scopes[-1]["super"] = True
 
         self._begin_scope()
         self._scopes[-1]["this"] = True
@@ -58,6 +63,9 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
             self._resolve_function(method, declaration)
 
         self._end_scope()
+
+        if stmt.superclass is not None:
+            self._end_scope()
 
         self._current_class = enclosingClass
 
@@ -131,6 +139,18 @@ class Resolver(expr.Visitor[None], stmt.Visitor[None]):
     def visit_set_expr(self, expr: expr.Set) -> None:
         self._resolve(expr.value)
         self._resolve(expr.obj)
+
+    def visit_super_expr(self, expr: expr.Super) -> None:
+        if self._current_class == self._ClassType.NONE:
+            ErrorHandler.parse_error(
+                expr.keyword, "Can't use 'super' outside of a class."
+            )
+        elif self._current_class != self._ClassType.SUBCLASS:
+            ErrorHandler.parse_error(
+                expr.keyword, "Can't use 'super' in a class with no superclass."
+            )
+
+        self._resolve_local(expr, expr.keyword)
 
     def visit_this_expr(self, expr: expr.This) -> None:
         if self._current_class == self._ClassType.NONE:

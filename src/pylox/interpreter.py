@@ -57,6 +57,19 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
         obj.set(expr.name, value)
         return value
 
+    def visit_super_expr(self, expr: expr.Super) -> object:
+        distance = self._locals[expr]
+        superclass = cast(LoxClass, self._environment.get_at(distance, "super"))
+
+        obj = cast(LoxInstance, self._environment.get_at(distance - 1, "this"))
+
+        method = superclass.find_method(expr.method.lexeme)
+
+        if method is None:
+            raise RuntimeErr(expr.method, f"Undefined property '{expr.method.lexeme}'.")
+
+        return method.bind(obj)
+
     def visit_this_expr(self, expr: expr.This) -> object:
         return self._look_up_variable(expr.keyword, expr)
 
@@ -156,6 +169,10 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
 
         self._environment.define(stmt.name.lexeme, None)
 
+        if stmt.superclass is not None:
+            self._environment = Environment(self._environment)
+            self._environment.define("super", superclass)
+
         methods: dict[str, LoxFunction] = {}
         for method in stmt.methods:
             function = LoxFunction(
@@ -164,6 +181,9 @@ class Interpreter(expr.Visitor[object], stmt.Visitor[None]):
             methods[method.name.lexeme] = function
 
         klass = LoxClass(stmt.name.lexeme, superclass, methods)  # type: ignore[arg-type]
+
+        if superclass is not None:
+            self._environment = cast(Environment, self._environment.enclosing)
 
         self._environment.assign(stmt.name, klass)
 

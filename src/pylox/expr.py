@@ -25,6 +25,8 @@ class Visitor(ABC, Generic[R]):
     @abstractmethod
     def visit_set_expr(self, expr: Set) -> R: ...
     @abstractmethod
+    def visit_super_expr(self, expr: Super) -> R: ...
+    @abstractmethod
     def visit_this_expr(self, expr: This) -> R: ...
     @abstractmethod
     def visit_unary_expr(self, expr: Unary) -> R: ...
@@ -109,6 +111,15 @@ class Set(Expr):
 
     def accept(self, visitor: Visitor[R]) -> R:
         return visitor.visit_set_expr(self)
+
+
+class Super(Expr):
+    def __init__(self, keyword: Token, method: Token):
+        self.keyword = keyword
+        self.method = method
+
+    def accept(self, visitor: Visitor[R]) -> R:
+        return visitor.visit_super_expr(self)
 
 
 class This(Expr):
